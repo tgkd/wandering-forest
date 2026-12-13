@@ -31,7 +31,3 @@ struct WanderingForestApp: App {
         .menuBarExtraStyle(.window)
     }
 }
-
-final class AppDelegate: NSObject, NSApplicationDelegate {
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
-}

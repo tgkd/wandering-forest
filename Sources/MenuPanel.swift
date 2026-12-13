@@ -2,6 +2,7 @@ import SwiftUI
 
 struct MenuPanel: View {
     let monitor: Monitor
+    @AppStorage(Preference.menuOnly) private var menuOnly = true
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openSettings) private var openSettings
     @Environment(\.dismiss) private var dismiss
@@ -38,9 +39,9 @@ struct MenuPanel: View {
                 .keyboardShortcut(",")
                 Divider().padding(.vertical, 4)
                 Button { NSApp.terminate(nil) } label: {
-                    row("Quit Wandering Forest", icon: "power", shortcut: "⌘Q")
+                    row("Quit Wandering Forest", icon: "power", shortcut: menuOnly ? "⌥⌘Q" : "⌘Q")
                 }
-                .keyboardShortcut("q")
+                .keyboardShortcut("q", modifiers: menuOnly ? [.option, .command] : .command)
                 .disabled(monitor.busy)
             }
             .buttonStyle(PanelButtonStyle())

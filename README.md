@@ -11,7 +11,9 @@ A small macOS menu bar app that shows which processes use the network, where the
 - Select a connection to inspect both endpoints, the process ID, the executable path, and any matching block rules.
 - Open **Settings** with Command–Comma to choose the compact or detailed view and configure the menu bar display.
 
-Close the activity window to keep monitoring in the menu bar. Choose **Quit Wandering Forest** to stop monitoring.
+By default, Wandering Forest starts in the menu bar without a Dock icon. While the app has focus, Command–Q closes its windows and keeps monitoring. Choose **Quit Wandering Forest** in the menu bar or press Option–Command–Q to stop monitoring.
+
+Turn off **Settings → Background → Run in menu bar only** to restore the Dock icon and the usual Command–Q behavior.
 
 The app reads the local macOS `nettop` stream once per second. It reports established TCP connections and UDP sockets with a remote endpoint. Short connections between samples can be missed. Totals reflect the traffic observed by the app and can include local traffic. Traffic history stays in memory.
 

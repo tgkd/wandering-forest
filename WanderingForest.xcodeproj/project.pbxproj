@@ -14,6 +14,7 @@
 		33968DD83C73494364CBD725 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 0905D8A3CCCC4398C61E9B95 /* AppIcon.icon */; };
 		3F265F06526F2EA233D52F51 /* CompactRate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 513B7F1C566FBE931099ABD7 /* CompactRate.swift */; };
 		419BCC3340D18634C88FD350 /* CompactMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A55DA1BE37FEC7BF1D41D1BE /* CompactMonitor.swift */; };
+		5CBF2F637C6E035CE82ABB93 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED94FE4CC2095426E380A091 /* AppDelegate.swift */; };
 		692E478B069F639C47397AA4 /* CompactList.swift in Sources */ = {isa = PBXBuildFile; fileRef = E83B99DE2A6E1E239B3FCDBA /* CompactList.swift */; };
 		6E6ED62717F90BD33F286F3B /* ActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E840D71DD0DF27358A0A871 /* ActivityView.swift */; };
 		6FAF748772425BEC2FF42D47 /* Firewall.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E9E7E888513983450FE265F /* Firewall.swift */; };
@@ -47,6 +48,7 @@
 		B1397B424D6B98A77F074F81 /* TrafficSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrafficSummary.swift; sourceTree = "<group>"; };
 		E688503BE72792002AD6664E /* Monitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Monitor.swift; sourceTree = "<group>"; };
 		E83B99DE2A6E1E239B3FCDBA /* CompactList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompactList.swift; sourceTree = "<group>"; };
+		ED94FE4CC2095426E380A091 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -62,6 +64,7 @@
 			isa = PBXGroup;
 			children = (
 				5E840D71DD0DF27358A0A871 /* ActivityView.swift */,
+				ED94FE4CC2095426E380A091 /* AppDelegate.swift */,
 				0905D8A3CCCC4398C61E9B95 /* AppIcon.icon */,
 				E83B99DE2A6E1E239B3FCDBA /* CompactList.swift */,
 				A55DA1BE37FEC7BF1D41D1BE /* CompactMonitor.swift */,
@@ -162,6 +165,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				6E6ED62717F90BD33F286F3B /* ActivityView.swift in Sources */,
+				5CBF2F637C6E035CE82ABB93 /* AppDelegate.swift in Sources */,
 				692E478B069F639C47397AA4 /* CompactList.swift in Sources */,
 				419BCC3340D18634C88FD350 /* CompactMonitor.swift in Sources */,
 				3F265F06526F2EA233D52F51 /* CompactRate.swift in Sources */,
@@ -196,6 +200,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_LSUIElement = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -220,6 +225,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_LSUIElement = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
