@@ -38,7 +38,7 @@ struct ConnectionTable: View {
             .environment(\.defaultMinListRowHeight, 30)
             Divider()
             if let item = rows.first(where: { $0.id == selection }) {
-                ConnectionDetails(item: item, rules: monitor.rules)
+                ConnectionDetails(item: item, rules: monitor.rules, appBlocked: monitor.appFilter.enabled && monitor.appFilter.paths.contains(item.groupID))
             } else {
                 Text("Select a connection to inspect it · \(rows.count) connections")
                     .foregroundStyle(.secondary).padding(12)

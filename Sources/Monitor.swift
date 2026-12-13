@@ -3,6 +3,7 @@ import SwiftUI
 @MainActor
 @Observable
 final class Monitor {
+    let appFilter = AppFilter()
     @ObservationIgnored weak var compactList: CompactList?
     private(set) var connections: [Connection] = [] {
         didSet { compactList?.update(connections) }

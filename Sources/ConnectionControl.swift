@@ -7,15 +7,28 @@ struct ConnectionControl: View {
     @Binding var showingRules: Bool
 
     var body: some View {
-        if monitor.rules.contains(where: { $0.matches(flow) }) {
-            Button("View rules") { showingRules = true }.buttonStyle(.link)
+        let rule = Rule(flow)
+        if monitor.rules.contains(where: { $0.local == nil && $0.matches(flow) }) {
+            Button("All apps") { showingRules = true }
+                .buttonStyle(.link)
+                .help("An existing rule blocks this endpoint for all apps. Open Rules to remove it.")
         } else {
-            Menu("Block") {
-                Button("This connection…") { pending = Rule(flow) }
-                Button("Endpoint for all apps…") { pending = Rule(flow, includeReconnects: true) }
-            }
+            Toggle("Block", isOn: Binding(get: {
+                monitor.rules.contains(rule)
+            }, set: { block in
+                if block {
+                    pending = rule
+                } else {
+                    monitor.setRules(monitor.rules.filter { $0 != rule })
+                }
+            }))
+            .labelsHidden()
+            .toggleStyle(.switch)
             .controlSize(.small)
+            .tint(.red)
             .disabled(monitor.busy)
+            .accessibilityLabel("Block \(flow.transport.rawValue.uppercased()) from \(flow.local.description) to \(flow.remote.description)")
+            .help("Block only this connection. A reconnect can use another port.")
         }
     }
 }

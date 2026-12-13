@@ -3,8 +3,10 @@ import SwiftUI
 struct ConnectionDetails: View {
     let item: Connection
     let rules: [Rule]
+    let appBlocked: Bool
 
     private var ruleStatus: String {
+        if appBlocked { return "App · new connections" }
         let matches = rules.filter { $0.matches(item.flow) }
         if matches.contains(where: { $0.local == nil }) { return "Endpoint · all apps" }
         return matches.isEmpty ? "No matching rule" : "This connection"

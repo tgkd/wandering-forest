@@ -6,7 +6,11 @@ targets:
   WanderingForest:
     type: application
     platform: macOS
-    sources: [Sources]
+    sources: [Sources, Shared]
+    dependencies:
+      - target: ForestFilter
+        embed: true
+        codeSign: false
     settings:
       base:
         PRODUCT_NAME: Wandering Forest
@@ -17,8 +21,48 @@ targets:
         MARKETING_VERSION: "0.1"
         CURRENT_PROJECT_VERSION: "1"
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
-        CODE_SIGN_IDENTITY: "-"
-        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_ENTITLEMENTS: Monitor.entitlements
+        INFOPLIST_KEY_NSSystemExtensionUsageDescription: "Wandering Forest uses a network filter to block new connections for the apps you select."
+        CODE_SIGN_STYLE: Automatic
         ENABLE_APP_SANDBOX: NO
         ENABLE_HARDENED_RUNTIME: YES
         SWIFT_VERSION: "6.0"
+  ForestFilter:
+    type: system-extension
+    platform: macOS
+    sources: [Filter, Shared]
+    info:
+      path: Filter/Info.plist
+      properties:
+        CFBundlePackageType: "$(PRODUCT_BUNDLE_PACKAGE_TYPE)"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSSystemExtensionUsageDescription: Wandering Forest blocks new connections for the apps you select.
+        NetworkExtension:
+          NEMachServiceName: "$(TeamIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER)"
+          NEProviderClasses:
+            com.apple.networkextension.filter-data: "$(PRODUCT_MODULE_NAME).FilterProvider"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.wanderingforest.monitor.filter
+        PRODUCT_NAME: "$(PRODUCT_BUNDLE_IDENTIFIER)"
+        PRODUCT_MODULE_NAME: ForestFilter
+        ENABLE_APP_SANDBOX: YES
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_ENTITLEMENTS: Filter/Filter.entitlements
+        ENABLE_HARDENED_RUNTIME: YES
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        SKIP_INSTALL: YES
+        SWIFT_VERSION: "6.0"
+  PolicyTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Shared, Tests]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: local.wanderingforest.tests
+        SWIFT_VERSION: "6.0"
+    scheme:
+      testTargets: [PolicyTests]

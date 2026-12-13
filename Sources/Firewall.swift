@@ -5,9 +5,9 @@ struct Rule: Identifiable, Hashable, Sendable {
     let local: Endpoint?
     let remote: Endpoint
 
-    init(_ flow: Flow, includeReconnects: Bool = false) {
+    init(_ flow: Flow) {
         transport = flow.transport
-        local = includeReconnects ? nil : flow.local
+        local = flow.local
         remote = flow.remote
     }
 

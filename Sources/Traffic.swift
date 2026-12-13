@@ -236,8 +236,8 @@ extension Traffic {
 
 extension Connection {
     var applicationPath: String? {
-        guard let path, let end = path.range(of: ".app/") else { return nil }
-        return String(path[..<end.upperBound].dropLast())
+        guard let path, path.contains(".app/") else { return nil }
+        return AppPolicy.group(for: path)
     }
 
     var appName: String {

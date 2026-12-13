@@ -21,24 +21,24 @@ The app reads the local macOS `nettop` stream once per second. It reports establ
 
 The deployment target is macOS 14 or later. Use Xcode with Icon Composer support. The project was tested with Xcode 27.2 on Apple silicon.
 
-Open `WanderingForest.xcodeproj`, select **My Mac**, and press Command–R. You can also build a local Release copy from the repository root.
+In Xcode, select the same Apple Developer team for WanderingForest and ForestFilter. Both targets use automatic signing. Use unique bundle identifiers if the defaults are already registered by another team. The filter identifier must be the app identifier with `.filter` appended.
+
+For a development build, set `TEAM_ID` to your Apple Developer team ID and run the following command. Automatic provisioning can register identifiers and create development profiles on that team.
 
 ```sh
 xcodebuild -project WanderingForest.xcodeproj -scheme WanderingForest \
   -configuration Release -destination 'platform=macOS' \
-  -derivedDataPath .build build
-open ".build/Build/Products/Release/Wandering Forest.app"
+  -derivedDataPath .build -allowProvisioningUpdates DEVELOPMENT_TEAM="$TEAM_ID" build
 ```
 
-The build uses ad hoc signing for local use. If you change the project structure, edit `project.yml` and run `xcodegen generate`. The checked-in project already includes the icon and all source files.
+Install the signed `.build/Build/Products/Release/Wandering Forest.app` in Applications. On the first app block, approve the system extension and network filter when macOS prompts you. macOS can require notarization before it loads a system extension. A successful build alone does not verify enforcement.
+
+Edit `project.yml` and run `xcodegen generate` to change the project structure. Run the policy tests with `xcodebuild test -project WanderingForest.xcodeproj -scheme PolicyTests -destination 'platform=macOS' -parallel-testing-enabled NO`.
 
 ## Experimental firewall controls
 
-Monitoring runs without administrator approval. Changing a rule requires administrator approval and uses the macOS packet filter (PF). The app manages rules in its own anchor under the standard macOS wildcard anchor.
+- **App switch** in the compact view requests a block on new socket flows, including reconnects. It covers the whole group even during a search. The network filter matches the path of the outer app bundle, including nested helpers, or the executable path for command-line tools. It checks the originating app and the process that opens the socket. These rules apply across the Mac and persist after restart. Existing connections can continue. Moving an app changes its path. Another executable at the blocked path inherits the rule. If neither path can be resolved, the filter allows the flow.
+- **Connection switch** in either view controls a separate macOS packet filter (PF) rule for both addresses, both ports and the protocol. Changes require administrator approval. Existing PF states can continue and reconnects can use another port. The app uses its own anchor under the standard macOS wildcard anchor. These rules expire at restart.
+- **Rules** lets you remove either kind of rule even after the row disappears. Removing one rule leaves the others in place. The **All apps** link opens Rules for endpoint blocks saved by earlier versions. Quitting the monitor leaves rules in place.
 
-- **This connection** matches both IP addresses, both ports, and the protocol. An app can reconnect on another local port.
-- **Endpoint for all apps** matches the remote IP address, port, and protocol across the Mac. Other apps that share the endpoint can lose access.
-
-Use **Rules** to remove a block. Quitting the app leaves rules in place until removal or a restart. Existing PF states may continue to pass traffic.
-
-Live tests verified blocking and recovery for new IPv4 TCP connections. The tests covered a single remote connection and a loopback endpoint with two clients. Other connections and the control port stayed reachable. Live UDP and IPv6 enforcement remain unverified. Do not rely on these controls for security.
+Live tests verified PF blocking and recovery for new IPv4 TCP connections. The tests covered a single remote connection and a loopback endpoint with two clients. Other connections and the control port stayed reachable. App filtering, UDP and IPv6 enforcement still need live verification. Do not rely on these controls for security.
