@@ -3,15 +3,15 @@ import AppKit
 enum MenuBarMeter {
     static let size = NSSize(width: 88, height: 22)
 
-    static func image(for traffic: Traffic?) -> NSImage {
+    static func image(for traffic: Traffic?, colored: Bool) -> NSImage {
         NSImage(size: size, flipped: false) { _ in
             let dark = NSAppearance.currentDrawing().bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             let upload = dark ? NSColor(red: 0.89, green: 0.61, blue: 1, alpha: 1)
                               : NSColor(red: 0.62, green: 0.14, blue: 0.74, alpha: 1)
             let download = dark ? NSColor(red: 0.42, green: 0.76, blue: 1, alpha: 1)
                                 : NSColor(red: 0.04, green: 0.35, blue: 0.78, alpha: 1)
-            draw(traffic?.sent, at: 11, color: upload)
-            draw(traffic?.received, at: 0, color: download)
+            draw(traffic?.sent, at: 11, color: colored ? upload : .labelColor)
+            draw(traffic?.received, at: 0, color: colored ? download : .labelColor)
             return true
         }
     }

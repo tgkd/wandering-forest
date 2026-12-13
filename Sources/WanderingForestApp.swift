@@ -5,6 +5,7 @@ struct WanderingForestApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var monitor = Monitor()
     @AppStorage(Preference.rates) private var rates = true
+    @AppStorage(Preference.colored) private var colored = true
     @AppStorage(Preference.simple) private var simple = true
     @Environment(\.openWindow) private var openWindow
 
@@ -35,8 +36,8 @@ struct WanderingForestApp: App {
                 .disabled(monitor.busy)
         } label: {
             if rates {
-                Image(nsImage: MenuBarMeter.image(for: monitor.failure == nil ? monitor.current : nil))
-                    .renderingMode(.original)
+                Image(nsImage: MenuBarMeter.image(for: monitor.failure == nil ? monitor.current : nil, colored: colored))
+                    .renderingMode(colored ? .original : .template)
                     .accessibilityLabel(monitor.failure == nil
                         ? "Upload \(speed(monitor.current.sent)), download \(speed(monitor.current.received))"
                         : "Monitor unavailable")
