@@ -7,7 +7,6 @@ struct WanderingForestApp: App {
     @AppStorage(Preference.rates) private var rates = true
     @AppStorage(Preference.colored) private var colored = true
     @AppStorage(Preference.simple) private var simple = true
-    @Environment(\.openWindow) private var openWindow
 
     var body: some Scene {
         Window("Wandering Forest", id: "activity") {
@@ -17,23 +16,7 @@ struct WanderingForestApp: App {
         .defaultSize(width: simple ? 480 : 980, height: 640)
         Settings { SettingsView() }
         MenuBarExtra {
-            if monitor.failure == nil {
-                Text("\(monitor.connections.count) connections")
-                Text("Up \(speed(monitor.current.sent))   Down \(speed(monitor.current.received))")
-            } else {
-                Text("Monitor unavailable")
-            }
-            Divider()
-            Button("Show Activity") {
-                openWindow(id: "activity")
-                NSApp.activate(ignoringOtherApps: true)
-            }
-            .keyboardShortcut("0")
-            SettingsLink { Text("Settings…") }
-            Divider()
-            Button("Quit Wandering Forest") { NSApp.terminate(nil) }
-                .keyboardShortcut("q")
-                .disabled(monitor.busy)
+            MenuPanel(monitor: monitor)
         } label: {
             if rates {
                 Image(nsImage: MenuBarMeter.image(for: monitor.failure == nil ? monitor.current : nil, colored: colored))
@@ -45,6 +28,7 @@ struct WanderingForestApp: App {
                 Image(systemName: "network").accessibilityLabel("Wandering Forest")
             }
         }
+        .menuBarExtraStyle(.window)
     }
 }
 

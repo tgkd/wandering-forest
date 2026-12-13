@@ -69,7 +69,7 @@ struct Traffic: Equatable, Sendable {
     }
 }
 
-struct Connection: Identifiable, Sendable {
+struct Connection: Identifiable, Equatable, Sendable {
     struct ID: Hashable, Sendable {
         let pid: Int32
         let flow: Flow
@@ -86,38 +86,51 @@ struct Connection: Identifiable, Sendable {
     var flow: Flow { id.flow }
 }
 
-enum Snapshot {
+struct Snapshot {
+    static let header = ",interface,state,bytes_in,bytes_out"
+    private var flows = [String: Flow]()
+
     static func parse(_ csv: String) throws -> [Connection] {
+        var snapshot = Snapshot()
+        return try snapshot.update(csv)
+    }
+
+    mutating func update(_ csv: String) throws -> [Connection] {
         var rows = csv.split(whereSeparator: \.isNewline).makeIterator()
-        guard let header = rows.next(), header.hasPrefix(",interface,state,bytes_in,bytes_out") else {
+        guard let header = rows.next(), header.hasPrefix(Self.header) else {
             throw MonitorError("Unexpected output from nettop.")
         }
         var owner: (name: String, pid: Int32)?
         var seen = Set<Connection.ID>()
         var connections = [Connection]()
+        var active = [String: Flow]()
         while let row = rows.next() {
+            if row.utf8.contains(UInt8(ascii: "*")) && row.contains("<->") { continue }
             var fields = row.split(separator: ",", omittingEmptySubsequences: false)
             if fields.last == "" { fields.removeLast() }
             guard fields.count >= 5 else { owner = nil; continue }
-            let label = fields.dropLast(4).joined(separator: ",").trimmingCharacters(in: .whitespaces)
-            if let flow = Flow(label) {
-                guard let owner, flow.transport == .udp || fields[fields.count - 3] == "Established",
+            let label = fields.count == 5 ? String(fields[0]) : fields.dropLast(4).joined(separator: ",")
+            if label.contains("<->") {
+                guard let owner, let flow = flows[label] ?? Flow(label),
+                      flow.transport == .udp || fields[fields.count - 3] == "Established",
                       let down = Int64(fields[fields.count - 2]), let up = Int64(fields[fields.count - 1]),
                       down >= 0, up >= 0 else { continue }
                 let id = Connection.ID(pid: owner.pid, flow: flow)
+                active[label] = flow
                 if seen.insert(id).inserted {
                     connections.append(Connection(id: id, name: owner.name, totals: Traffic(received: down, sent: up),
                                                   interface: String(fields[fields.count - 4])))
                 }
-            } else if !label.contains("<->") {
+            } else {
                 owner = nil
                 if let dot = label.lastIndex(of: "."), let pid = Int32(label[label.index(after: dot)...]) {
                     owner = (String(label[..<dot]), pid)
                 }
             }
         }
-        return connections.sorted { ($0.name, $0.id.pid, $0.flow.remote.description, $0.flow.local.port, $0.flow.transport.rawValue)
-            < ($1.name, $1.id.pid, $1.flow.remote.description, $1.flow.local.port, $1.flow.transport.rawValue) }
+        flows = active
+        return connections.sorted { ($0.name, $0.id.pid, $0.flow.remote.host, $0.flow.remote.port, $0.flow.local.port, $0.flow.transport.rawValue)
+            < ($1.name, $1.id.pid, $1.flow.remote.host, $1.flow.remote.port, $1.flow.local.port, $1.flow.transport.rawValue) }
     }
 }
 
@@ -145,12 +158,23 @@ enum Command {
 }
 
 actor Sampler {
+    private var stream: NetworkStream?
+    private var snapshot = Snapshot()
     private var previous = [Connection.ID: Connection]()
     private var lastTime: ContinuousClock.Instant?
 
-    func sample() throws -> [Connection] {
-        let csv = try Command.run("/usr/bin/nettop", ["-n", "-x", "-L", "1", "-J", "interface,state,bytes_in,bytes_out"])
-        var connections = try Snapshot.parse(csv)
+    func sample() async throws -> [Connection] {
+        var connections: [Connection]
+        do {
+            let source = try stream ?? NetworkStream()
+            stream = source
+            let csv = try await source.next()
+            connections = try snapshot.update(csv)
+        } catch {
+            stream = nil
+            lastTime = nil
+            throw error
+        }
         let now = ContinuousClock.now
         let duration = (lastTime ?? now).duration(to: now).components
         let seconds = Double(duration.seconds) + Double(duration.attoseconds) / 1e18
@@ -168,7 +192,7 @@ actor Sampler {
                 connections[i].firstSeen = old.firstSeen
                 connections[i].transferred = Traffic(received: row.totals.received - old.totals.received,
                                                       sent: row.totals.sent - old.totals.sent)
-            } else if lastTime != nil {
+            } else if lastTime != nil && seconds < 5 {
                 connections[i].transferred = row.totals
             }
             if seconds > 0 && seconds < 5 {

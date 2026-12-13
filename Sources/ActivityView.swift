@@ -9,7 +9,7 @@ struct ActivityView: View {
     @State private var selection: Connection.ID?
 
     var body: some View {
-        let rows = monitor.connections.filter { $0.matches(search) }
+        let rows = showingRules || simple ? [] : search.isEmpty ? monitor.connections : monitor.connections.filter { $0.matches(search) }
         VStack(spacing: 0) {
             if !simple && !showingRules {
                 RateChart(history: monitor.history)
@@ -51,16 +51,16 @@ struct ActivityView: View {
                 Group {
                     if let failure = monitor.failure {
                         ContentUnavailableView("Retrying monitor", systemImage: "exclamationmark.triangle", description: Text(failure))
+                    } else if simple {
+                        CompactMonitor(monitor: monitor, search: search, pending: $pending, showingRules: $showingRules) { id in
+                            selection = id
+                            simple = false
+                        }
                     } else if rows.isEmpty {
                         if search.isEmpty {
                             ContentUnavailableView("No active connections", systemImage: "network")
                         } else {
                             ContentUnavailableView.search(text: search)
-                        }
-                    } else if simple {
-                        CompactMonitor(monitor: monitor, rows: rows, pending: $pending, showingRules: $showingRules) { id in
-                            selection = id
-                            simple = false
                         }
                     } else {
                         ConnectionTable(monitor: monitor, rows: rows, pending: $pending,
@@ -68,10 +68,6 @@ struct ActivityView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                if simple {
-                    Divider()
-                    TrafficSummary(monitor: monitor)
-                }
             }
         }
         .frame(minWidth: simple ? 410 : 900, maxWidth: simple ? 560 : .infinity, minHeight: 440)

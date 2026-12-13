@@ -11,12 +11,16 @@
 		0AC2C7E0556CB7D9B5706A99 /* MenuBarMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 195A7E673A56C6E5447D9DE6 /* MenuBarMeter.swift */; };
 		2A7045A333A0AE51F6907239 /* Traffic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38F2AA96ED459753540AAEEF /* Traffic.swift */; };
 		2B55669745A7F89A3E6035C4 /* RateChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D895E0C0839D7606075F3E /* RateChart.swift */; };
+		3F265F06526F2EA233D52F51 /* CompactRate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 513B7F1C566FBE931099ABD7 /* CompactRate.swift */; };
 		419BCC3340D18634C88FD350 /* CompactMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A55DA1BE37FEC7BF1D41D1BE /* CompactMonitor.swift */; };
+		692E478B069F639C47397AA4 /* CompactList.swift in Sources */ = {isa = PBXBuildFile; fileRef = E83B99DE2A6E1E239B3FCDBA /* CompactList.swift */; };
 		6E6ED62717F90BD33F286F3B /* ActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E840D71DD0DF27358A0A871 /* ActivityView.swift */; };
 		6FAF748772425BEC2FF42D47 /* Firewall.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E9E7E888513983450FE265F /* Firewall.swift */; };
 		7278CCC61C777B744671B420 /* ConnectionDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = 942BB7CAF53F5296A4A156A0 /* ConnectionDetails.swift */; };
+		7B365F0FF3EDA34E98A04C1E /* NetworkStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A18A12CEF307FDBD09972F5 /* NetworkStream.swift */; };
 		82DBF2472E09325B7225406D /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 943E4BB26DA0172115AE29B8 /* SettingsView.swift */; };
 		8D1C92FECD1A056CD9885E2D /* ConnectionControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E7E5B6F13A030BC41FA9FF7 /* ConnectionControl.swift */; };
+		8E9264979775010CFD54CB93 /* MenuPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B9E45774C7125995B7C2EFA /* MenuPanel.swift */; };
 		C601EC6DDA47FED9E602815A /* TrafficSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1397B424D6B98A77F074F81 /* TrafficSummary.swift */; };
 		CEF466126E05F783F366CB48 /* Monitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = E688503BE72792002AD6664E /* Monitor.swift */; };
 		DFC3AB82B1286E9BD50397F5 /* WanderingForestApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7222B7CB3FA9D9ABB955F1CC /* WanderingForestApp.swift */; };
@@ -25,9 +29,12 @@
 /* Begin PBXFileReference section */
 		195A7E673A56C6E5447D9DE6 /* MenuBarMeter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarMeter.swift; sourceTree = "<group>"; };
 		38F2AA96ED459753540AAEEF /* Traffic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Traffic.swift; sourceTree = "<group>"; };
+		4A18A12CEF307FDBD09972F5 /* NetworkStream.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkStream.swift; sourceTree = "<group>"; };
 		4E7E5B6F13A030BC41FA9FF7 /* ConnectionControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionControl.swift; sourceTree = "<group>"; };
+		513B7F1C566FBE931099ABD7 /* CompactRate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompactRate.swift; sourceTree = "<group>"; };
 		5E840D71DD0DF27358A0A871 /* ActivityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityView.swift; sourceTree = "<group>"; };
 		7222B7CB3FA9D9ABB955F1CC /* WanderingForestApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WanderingForestApp.swift; sourceTree = "<group>"; };
+		7B9E45774C7125995B7C2EFA /* MenuPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuPanel.swift; sourceTree = "<group>"; };
 		8E9E7E888513983450FE265F /* Firewall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Firewall.swift; sourceTree = "<group>"; };
 		8F1039B2AF689FF2C7847F02 /* ConnectionTable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionTable.swift; sourceTree = "<group>"; };
 		942BB7CAF53F5296A4A156A0 /* ConnectionDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionDetails.swift; sourceTree = "<group>"; };
@@ -37,6 +44,7 @@
 		A7D895E0C0839D7606075F3E /* RateChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RateChart.swift; sourceTree = "<group>"; };
 		B1397B424D6B98A77F074F81 /* TrafficSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrafficSummary.swift; sourceTree = "<group>"; };
 		E688503BE72792002AD6664E /* Monitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Monitor.swift; sourceTree = "<group>"; };
+		E83B99DE2A6E1E239B3FCDBA /* CompactList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompactList.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -52,13 +60,17 @@
 			isa = PBXGroup;
 			children = (
 				5E840D71DD0DF27358A0A871 /* ActivityView.swift */,
+				E83B99DE2A6E1E239B3FCDBA /* CompactList.swift */,
 				A55DA1BE37FEC7BF1D41D1BE /* CompactMonitor.swift */,
+				513B7F1C566FBE931099ABD7 /* CompactRate.swift */,
 				4E7E5B6F13A030BC41FA9FF7 /* ConnectionControl.swift */,
 				942BB7CAF53F5296A4A156A0 /* ConnectionDetails.swift */,
 				8F1039B2AF689FF2C7847F02 /* ConnectionTable.swift */,
 				8E9E7E888513983450FE265F /* Firewall.swift */,
 				195A7E673A56C6E5447D9DE6 /* MenuBarMeter.swift */,
+				7B9E45774C7125995B7C2EFA /* MenuPanel.swift */,
 				E688503BE72792002AD6664E /* Monitor.swift */,
+				4A18A12CEF307FDBD09972F5 /* NetworkStream.swift */,
 				A7D895E0C0839D7606075F3E /* RateChart.swift */,
 				943E4BB26DA0172115AE29B8 /* SettingsView.swift */,
 				38F2AA96ED459753540AAEEF /* Traffic.swift */,
@@ -135,13 +147,17 @@
 			buildActionMask = 2147483647;
 			files = (
 				6E6ED62717F90BD33F286F3B /* ActivityView.swift in Sources */,
+				692E478B069F639C47397AA4 /* CompactList.swift in Sources */,
 				419BCC3340D18634C88FD350 /* CompactMonitor.swift in Sources */,
+				3F265F06526F2EA233D52F51 /* CompactRate.swift in Sources */,
 				8D1C92FECD1A056CD9885E2D /* ConnectionControl.swift in Sources */,
 				7278CCC61C777B744671B420 /* ConnectionDetails.swift in Sources */,
 				07B90BD21312E78B6CDA422D /* ConnectionTable.swift in Sources */,
 				6FAF748772425BEC2FF42D47 /* Firewall.swift in Sources */,
 				0AC2C7E0556CB7D9B5706A99 /* MenuBarMeter.swift in Sources */,
+				8E9264979775010CFD54CB93 /* MenuPanel.swift in Sources */,
 				CEF466126E05F783F366CB48 /* Monitor.swift in Sources */,
+				7B365F0FF3EDA34E98A04C1E /* NetworkStream.swift in Sources */,
 				2B55669745A7F89A3E6035C4 /* RateChart.swift in Sources */,
 				82DBF2472E09325B7225406D /* SettingsView.swift in Sources */,
 				2A7045A333A0AE51F6907239 /* Traffic.swift in Sources */,

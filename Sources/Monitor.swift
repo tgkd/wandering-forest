@@ -3,14 +3,17 @@ import SwiftUI
 @MainActor
 @Observable
 final class Monitor {
-    private(set) var connections: [Connection] = []
+    @ObservationIgnored weak var compactList: CompactList?
+    private(set) var connections: [Connection] = [] {
+        didSet { compactList?.update(connections) }
+    }
     private(set) var history: [Traffic] = []
     private(set) var session = Traffic()
     private(set) var rules: [Rule] = []
     private(set) var busy = false
     private(set) var failure: String?
     var ruleError: String?
-    var current: Traffic { history.last ?? Traffic() }
+    private(set) var current = Traffic()
 
     init() {
         reloadRules()
@@ -19,17 +22,21 @@ final class Monitor {
             while let self {
                 do {
                     let connections = try await sampler.sample()
-                    self.connections = connections
-                    self.failure = nil
+                    if self.connections != connections { self.connections = connections }
+                    if self.failure != nil { self.failure = nil }
                     let rate = connections.reduce(Traffic()) { $0 + $1.rate }
-                    self.session = connections.reduce(self.session) { $0 + $1.transferred }
-                    self.history = Array(self.history.suffix(59)) + [rate]
+                    if self.current != rate { self.current = rate }
+                    let delta = connections.reduce(Traffic()) { $0 + $1.transferred }
+                    if delta != Traffic() { self.session = self.session + delta }
+                    if self.history.count == 60 { self.history.removeFirst() }
+                    self.history.append(rate)
                 } catch {
                     self.connections = []
+                    self.current = Traffic()
                     self.history = []
                     self.failure = error.localizedDescription
+                    do { try await Task.sleep(for: .seconds(2)) } catch { return }
                 }
-                do { try await Task.sleep(for: .seconds(1)) } catch { return }
             }
         }
     }
