@@ -13,7 +13,7 @@ struct SettingsView: View {
         Form {
             Section("Menu bar") {
                 Toggle("Show upload and download rates", isOn: $rates)
-                Text("↑ Sent   ↓ Received   ·   Bytes per second")
+                Text("Upload on top, download below (bytes per second).")
                     .font(.callout).foregroundStyle(.secondary)
             }
             Section("Monitor") {

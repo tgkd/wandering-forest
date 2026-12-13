@@ -35,9 +35,11 @@ struct WanderingForestApp: App {
                 .disabled(monitor.busy)
         } label: {
             if rates {
-                Text(verbatim: monitor.failure == nil ? monitor.current.menuLabel : "↑ —  ↓ —")
-                    .monospacedDigit()
-                    .accessibilityLabel("Upload \(speed(monitor.current.sent)), download \(speed(monitor.current.received))")
+                Image(nsImage: MenuBarMeter.image(for: monitor.failure == nil ? monitor.current : nil))
+                    .renderingMode(.original)
+                    .accessibilityLabel(monitor.failure == nil
+                        ? "Upload \(speed(monitor.current.sent)), download \(speed(monitor.current.received))"
+                        : "Monitor unavailable")
             } else {
                 Image(systemName: "network").accessibilityLabel("Wandering Forest")
             }
