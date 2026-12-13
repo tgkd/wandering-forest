@@ -5,11 +5,11 @@ struct RateChart: View {
 
     var body: some View {
         HStack(spacing: 24) {
-            meter("Download", "arrow.down", .teal, history.last?.received ?? 0)
-            meter("Upload", "arrow.up", .indigo, history.last?.sent ?? 0)
+            meter("Download", "arrow.down", .blue, history.last?.received ?? 0)
+            meter("Upload", "arrow.up", .purple, history.last?.sent ?? 0)
             Canvas { context, size in
                 let peak = Double(history.map { max($0.received, $0.sent) }.max() ?? 0)
-                for (key, color) in [(\Traffic.received, Color.teal), (\Traffic.sent, Color.indigo)] {
+                for (key, color) in [(\Traffic.received, Color.blue), (\Traffic.sent, Color.purple)] {
                     var path = Path()
                     for (i, point) in history.enumerated() {
                         let x = size.width * Double(60 - history.count + i) / 59

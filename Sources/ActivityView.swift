@@ -2,59 +2,88 @@ import SwiftUI
 
 struct ActivityView: View {
     let monitor: Monitor
+    @AppStorage(Preference.simple) private var simple = true
     @State private var search = ""
     @State private var showingRules = false
     @State private var pending: Rule?
-
-    private var filtered: [Connection] {
-        guard !search.isEmpty else { return monitor.connections }
-        return monitor.connections.filter {
-            "\($0.name) \($0.id.pid) \($0.flow.transport.rawValue) \($0.flow.local) \($0.flow.remote)"
-                .localizedCaseInsensitiveContains(search)
-        }
-    }
+    @State private var selection: Connection.ID?
 
     var body: some View {
+        let rows = monitor.connections.filter { $0.matches(search) }
         VStack(spacing: 0) {
-            RateChart(history: monitor.history)
-            Divider()
-            HStack {
-                Picker("View", selection: $showingRules) {
-                    Text("Live · \(monitor.connections.count)").tag(false)
-                    Text("Rules · \(monitor.rules.count)").tag(true)
+            if !simple && !showingRules {
+                RateChart(history: monitor.history)
+                Divider()
+            }
+            HStack(spacing: 10) {
+                if showingRules {
+                    Button { showingRules = false } label: {
+                        Label("Activity", systemImage: "chevron.left")
+                    }
+                    Spacer()
+                    Text("Rules · \(monitor.rules.count)").font(.headline)
+                } else {
+                    HStack(spacing: 6) {
+                        Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                        TextField("Search apps, addresses or ports", text: $search)
+                            .textFieldStyle(.plain)
+                        if !search.isEmpty {
+                            Button { search = "" } label: { Image(systemName: "xmark.circle.fill") }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("Clear search")
+                        }
+                    }
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 6)
+                    .background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
+                    Button { showingRules = true } label: {
+                        Label("Rules · \(monitor.rules.count)", systemImage: "shield")
+                    }
                 }
-                .labelsHidden()
-                .pickerStyle(.segmented)
-                .fixedSize()
-                Spacer()
                 if monitor.busy { ProgressView().controlSize(.small) }
-                if !showingRules {
-                    TextField("Filter by app, address or port", text: $search)
-                        .textFieldStyle(.roundedBorder)
-                        .frame(width: 220)
-                        .accessibilityLabel("Filter connections")
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            Divider()
+            if showingRules {
+                rulesList
+            } else {
+                Group {
+                    if let failure = monitor.failure {
+                        ContentUnavailableView("Retrying monitor", systemImage: "exclamationmark.triangle", description: Text(failure))
+                    } else if rows.isEmpty {
+                        if search.isEmpty {
+                            ContentUnavailableView("No active connections", systemImage: "network")
+                        } else {
+                            ContentUnavailableView.search(text: search)
+                        }
+                    } else if simple {
+                        CompactMonitor(monitor: monitor, rows: rows, pending: $pending, showingRules: $showingRules) { id in
+                            selection = id
+                            simple = false
+                        }
+                    } else {
+                        ConnectionTable(monitor: monitor, rows: rows, pending: $pending,
+                                        showingRules: $showingRules, selection: $selection)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                if simple {
+                    Divider()
+                    TrafficSummary(monitor: monitor)
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-            if showingRules {
-                rulesTable
-            } else {
-                connectionsTable
-            }
-            Divider()
-            HStack {
-                Circle().fill(monitor.failure == nil ? Color.green : .orange).frame(width: 7, height: 7)
-                Text(monitor.failure == nil ? "Monitoring" : "Retrying")
-                Spacer()
-                Text(showingRules ? "Rules stay active until removed or until restart." : "Connected TCP and UDP · Updates every second")
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 9)
         }
-        .frame(minWidth: 840, minHeight: 410)
+        .frame(minWidth: simple ? 410 : 900, maxWidth: simple ? 560 : .infinity, minHeight: 440)
+        .toolbar {
+            Button { simple.toggle() } label: {
+                Label(simple ? "Show details" : "Simplify monitor", systemImage: simple ? "tablecells" : "list.bullet")
+            }
+            .help(simple ? "Show detailed monitor" : "Show simplified monitor")
+            .disabled(showingRules)
+            SettingsLink { Label("Settings", systemImage: "gearshape") }
+                .help("Settings")
+        }
         .onAppear { monitor.reloadRules() }
         .alert("Block \(pending?.transport.rawValue.uppercased() ?? "") traffic?",
                isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
@@ -73,80 +102,28 @@ struct ActivityView: View {
         }
     }
 
-    private var connectionsTable: some View {
-        let rows = filtered
-        return Table(rows) {
-            TableColumn("Process") { item in
+    private var rulesList: some View {
+        VStack(spacing: 0) {
+            List(monitor.rules) { rule in
                 HStack {
-                    if let icon = NSRunningApplication(processIdentifier: item.id.pid)?.icon {
-                        Image(nsImage: icon).resizable().frame(width: 20, height: 20)
-                    } else {
-                        Image(systemName: "terminal").foregroundStyle(.secondary).frame(width: 20)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("\(rule.transport.rawValue.uppercased()) · \(rule.remote.description)").fontWeight(.medium)
+                        Text(rule.local?.description ?? "All apps and ports").foregroundStyle(.secondary)
                     }
-                    Text(item.name).lineLimit(1)
-                }.help("\(item.name) · PID \(item.id.pid)")
-            }.width(min: 115, ideal: 180)
-            TableColumn("Remote address") { item in
-                Text(item.flow.remote.description).monospacedDigit().lineLimit(1).truncationMode(.middle)
-                    .help("Local \(item.flow.local.description) → Remote \(item.flow.remote.description)")
                     .textSelection(.enabled)
-            }.width(min: 156, ideal: 245)
-            TableColumn("Local port") { item in
-                Text(String(item.flow.local.port)).monospacedDigit().foregroundStyle(.secondary)
-                    .help(item.flow.local.description)
-            }.width(70)
-            TableColumn("Type") { item in
-                Text(item.flow.transport.rawValue.uppercased()).foregroundStyle(.secondary)
-            }.width(44)
-            TableColumn("Down") { item in rate(item.rate.received, .teal) }.width(90)
-            TableColumn("Up") { item in rate(item.rate.sent, .indigo) }.width(90)
-            TableColumn("Control") { item in
-                if monitor.rules.contains(where: { $0.matches(item.flow) }) {
-                    Button("View rules") { showingRules = true }.buttonStyle(.link)
-                } else {
-                    Menu("Block") {
-                        Button("This connection…") { pending = Rule(item.flow) }
-                        Button("Endpoint for all apps…") { pending = Rule(item.flow, includeReconnects: true) }
-                    }
-                    .controlSize(.small)
-                    .disabled(monitor.busy)
-                }
-            }.width(90)
-        }
-        .environment(\.defaultMinListRowHeight, 32)
-        .overlay {
-            if let failure = monitor.failure {
-                ContentUnavailableView("Monitoring unavailable", systemImage: "exclamationmark.triangle", description: Text(failure))
-            } else if rows.isEmpty {
-                if search.isEmpty {
-                    ContentUnavailableView("No active connections", systemImage: "network")
-                } else {
-                    ContentUnavailableView.search(text: search)
+                    Spacer()
+                    Button("Remove") { monitor.setRules(monitor.rules.filter { $0 != rule }) }
+                        .disabled(monitor.busy)
+                }.padding(.vertical, 4)
+            }
+            .listStyle(.plain)
+            .overlay {
+                if monitor.rules.isEmpty {
+                    ContentUnavailableView("No block rules", systemImage: "shield", description: Text("Select Block next to a connection to add a rule."))
                 }
             }
-        }
-    }
-
-    private func rate(_ bytes: Int64, _ color: Color) -> some View {
-        Text(speed(bytes)).monospacedDigit().foregroundStyle(bytes == 0 ? .secondary : color)
-    }
-
-    private var rulesTable: some View {
-        Table(monitor.rules) {
-            TableColumn("Remote address") { rule in Text(rule.remote.description).textSelection(.enabled) }
-            TableColumn("Type") { rule in Text(rule.transport.rawValue.uppercased()) }.width(50)
-            TableColumn("Local address") { rule in Text(rule.local?.description ?? "All apps and ports") }
-            TableColumn("Control") { rule in
-                Button("Remove") { monitor.setRules(monitor.rules.filter { $0 != rule }) }
-                    .disabled(monitor.busy)
-                    .controlSize(.small)
-            }.width(90)
-        }
-        .environment(\.defaultMinListRowHeight, 32)
-        .overlay {
-            if monitor.rules.isEmpty {
-                ContentUnavailableView("No block rules", systemImage: "shield", description: Text("Select Block next to a live connection to add a rule."))
-            }
+            Divider()
+            Text("Rules stay active until removed or until restart.").font(.caption).foregroundStyle(.secondary).padding(10)
         }
     }
 }

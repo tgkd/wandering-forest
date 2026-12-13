@@ -5,6 +5,7 @@ import SwiftUI
 final class Monitor {
     private(set) var connections: [Connection] = []
     private(set) var history: [Traffic] = []
+    private(set) var session = Traffic()
     private(set) var rules: [Rule] = []
     private(set) var busy = false
     private(set) var failure: String?
@@ -20,10 +21,8 @@ final class Monitor {
                     let connections = try await sampler.sample()
                     self.connections = connections
                     self.failure = nil
-                    let rate = connections.reduce(into: Traffic()) { sum, connection in
-                        sum.received += connection.rate.received
-                        sum.sent += connection.rate.sent
-                    }
+                    let rate = connections.reduce(Traffic()) { $0 + $1.rate }
+                    self.session = connections.reduce(self.session) { $0 + $1.transferred }
                     self.history = Array(self.history.suffix(59)) + [rate]
                 } catch {
                     self.connections = []

@@ -78,6 +78,10 @@ struct Connection: Identifiable, Sendable {
     let id: ID
     let name: String
     let totals: Traffic
+    let interface: String
+    var path: String?
+    var firstSeen = Date()
+    var transferred = Traffic()
     var rate = Traffic()
     var flow: Flow { id.flow }
 }
@@ -85,7 +89,7 @@ struct Connection: Identifiable, Sendable {
 enum Snapshot {
     static func parse(_ csv: String) throws -> [Connection] {
         var rows = csv.split(whereSeparator: \.isNewline).makeIterator()
-        guard let header = rows.next(), header.hasPrefix(",state,bytes_in,bytes_out") else {
+        guard let header = rows.next(), header.hasPrefix(",interface,state,bytes_in,bytes_out") else {
             throw MonitorError("Unexpected output from nettop.")
         }
         var owner: (name: String, pid: Int32)?
@@ -94,15 +98,16 @@ enum Snapshot {
         while let row = rows.next() {
             var fields = row.split(separator: ",", omittingEmptySubsequences: false)
             if fields.last == "" { fields.removeLast() }
-            guard fields.count >= 4 else { owner = nil; continue }
-            let label = fields.dropLast(3).joined(separator: ",").trimmingCharacters(in: .whitespaces)
+            guard fields.count >= 5 else { owner = nil; continue }
+            let label = fields.dropLast(4).joined(separator: ",").trimmingCharacters(in: .whitespaces)
             if let flow = Flow(label) {
                 guard let owner, flow.transport == .udp || fields[fields.count - 3] == "Established",
                       let down = Int64(fields[fields.count - 2]), let up = Int64(fields[fields.count - 1]),
                       down >= 0, up >= 0 else { continue }
                 let id = Connection.ID(pid: owner.pid, flow: flow)
                 if seen.insert(id).inserted {
-                    connections.append(Connection(id: id, name: owner.name, totals: Traffic(received: down, sent: up)))
+                    connections.append(Connection(id: id, name: owner.name, totals: Traffic(received: down, sent: up),
+                                                  interface: String(fields[fields.count - 4])))
                 }
             } else if !label.contains("<->") {
                 owner = nil
@@ -140,22 +145,107 @@ enum Command {
 }
 
 actor Sampler {
-    private var previous = [Connection.ID: Traffic]()
+    private var previous = [Connection.ID: Connection]()
     private var lastTime: ContinuousClock.Instant?
 
     func sample() throws -> [Connection] {
-        let csv = try Command.run("/usr/bin/nettop", ["-n", "-x", "-L", "1", "-J", "state,bytes_in,bytes_out"])
+        let csv = try Command.run("/usr/bin/nettop", ["-n", "-x", "-L", "1", "-J", "interface,state,bytes_in,bytes_out"])
         var connections = try Snapshot.parse(csv)
         let now = ContinuousClock.now
         let duration = (lastTime ?? now).duration(to: now).components
         let seconds = Double(duration.seconds) + Double(duration.attoseconds) / 1e18
+        var paths = [Int32: String]()
         for i in connections.indices {
-            if let old = previous[connections[i].id], seconds < 5 {
-                connections[i].rate = connections[i].totals.rate(since: old, seconds: seconds)
+            let row = connections[i]
+            let old = previous[row.id]
+            let pid = row.id.pid
+            if paths[pid] == nil {
+                paths[pid] = old?.path ?? Self.executable(pid)
+            }
+            connections[i].path = paths[pid]
+            if let old, old.name == row.name, row.totals.sent >= old.totals.sent,
+               row.totals.received >= old.totals.received {
+                connections[i].firstSeen = old.firstSeen
+                connections[i].transferred = Traffic(received: row.totals.received - old.totals.received,
+                                                      sent: row.totals.sent - old.totals.sent)
+            } else if lastTime != nil {
+                connections[i].transferred = row.totals
+            }
+            if seconds > 0 && seconds < 5 {
+                connections[i].rate = connections[i].transferred.rate(since: Traffic(), seconds: seconds)
             }
         }
-        previous = Dictionary(uniqueKeysWithValues: connections.map { ($0.id, $0.totals) })
+        previous = Dictionary(uniqueKeysWithValues: connections.map { ($0.id, $0) })
         lastTime = now
         return connections
+    }
+
+    private static func executable(_ pid: Int32) -> String? {
+        var buffer = [UInt8](repeating: 0, count: 4096)
+        let count = proc_pidpath(pid, &buffer, UInt32(buffer.count))
+        guard count > 0 else { return nil }
+        return String(decoding: buffer.prefix(Int(count)), as: UTF8.self)
+    }
+}
+
+extension Traffic {
+    static func + (lhs: Traffic, rhs: Traffic) -> Traffic {
+        Traffic(received: lhs.received + rhs.received, sent: lhs.sent + rhs.sent)
+    }
+
+    var menuLabel: String {
+        "↑ \(Self.short(sent))  ↓ \(Self.short(received))"
+    }
+
+    static func short(_ bytes: Int64) -> String {
+        var value = Double(bytes)
+        var unit = 0
+        let units = ["B", "KB", "MB", "GB", "TB"]
+        while value >= 999.5 && unit < units.count - 1 {
+            value /= 1000
+            unit += 1
+        }
+        let digits = unit > 0 && value < 10 ? 1 : 0
+        return value.formatted(.number.precision(.fractionLength(0...digits))) + units[unit]
+    }
+}
+
+extension Connection {
+    var applicationPath: String? {
+        guard let path, let end = path.range(of: ".app/") else { return nil }
+        return String(path[..<end.upperBound].dropLast())
+    }
+
+    var appName: String {
+        guard let applicationPath else { return process }
+        return URL(filePath: applicationPath).deletingPathExtension().lastPathComponent
+    }
+
+    var process: String { path.map { URL(filePath: $0).lastPathComponent } ?? name }
+    var groupID: String { applicationPath ?? path ?? "\(name).\(id.pid)" }
+    var remoteAddress: String { flow.remote.description }
+    var kind: String { flow.transport.rawValue.uppercased() }
+
+    func matches(_ query: String) -> Bool {
+        query.isEmpty || "\(appName) \(name) \(process) \(id.pid) \(kind) \(flow.local) \(flow.remote) \(interface) \(path ?? "")"
+            .localizedCaseInsensitiveContains(query)
+    }
+}
+
+struct AppGroup: Identifiable {
+    let id: String
+    let name: String
+    let items: [Connection]
+    let rate: Traffic
+
+    static func group(_ items: [Connection]) -> [AppGroup] {
+        Dictionary(grouping: items, by: \.groupID).compactMap { key, rows in
+            guard let first = rows.first else { return nil }
+            return AppGroup(id: key, name: first.appName, items: rows,
+                            rate: rows.reduce(Traffic()) { $0 + $1.rate })
+        }.sorted { lhs, rhs in
+            if lhs.name == rhs.name { return lhs.id < rhs.id }
+            return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
+        }
     }
 }

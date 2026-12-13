@@ -4,17 +4,21 @@ import SwiftUI
 struct WanderingForestApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var monitor = Monitor()
+    @AppStorage(Preference.rates) private var rates = true
+    @AppStorage(Preference.simple) private var simple = true
     @Environment(\.openWindow) private var openWindow
 
     var body: some Scene {
         Window("Wandering Forest", id: "activity") {
             ActivityView(monitor: monitor)
         }
-        .defaultSize(width: 930, height: 590)
-        MenuBarExtra("Wandering Forest", systemImage: "network") {
+        .windowResizability(.contentSize)
+        .defaultSize(width: simple ? 480 : 980, height: 640)
+        Settings { SettingsView() }
+        MenuBarExtra {
             if monitor.failure == nil {
                 Text("\(monitor.connections.count) connections")
-                Text("Down \(speed(monitor.current.received))   Up \(speed(monitor.current.sent))")
+                Text("Up \(speed(monitor.current.sent))   Down \(speed(monitor.current.received))")
             } else {
                 Text("Monitor unavailable")
             }
@@ -24,9 +28,19 @@ struct WanderingForestApp: App {
                 NSApp.activate(ignoringOtherApps: true)
             }
             .keyboardShortcut("0")
+            SettingsLink { Text("Settings…") }
+            Divider()
             Button("Quit Wandering Forest") { NSApp.terminate(nil) }
                 .keyboardShortcut("q")
                 .disabled(monitor.busy)
+        } label: {
+            if rates {
+                Text(verbatim: monitor.failure == nil ? monitor.current.menuLabel : "↑ —  ↓ —")
+                    .monospacedDigit()
+                    .accessibilityLabel("Upload \(speed(monitor.current.sent)), download \(speed(monitor.current.received))")
+            } else {
+                Image(systemName: "network").accessibilityLabel("Wandering Forest")
+            }
         }
     }
 }
