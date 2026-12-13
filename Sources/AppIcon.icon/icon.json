@@ -1,0 +1,19 @@
+{
+  "fill": { "solid": "srgb:0.05490,0.09804,0.21569,1.00000" },
+  "groups": [
+    {
+      "name": "Network",
+      "layers": [
+        { "image-name": "Network.svg", "name": "Network", "glass": false }
+      ]
+    },
+    {
+      "name": "Canopy",
+      "layers": [
+        { "image-name": "Canopy.svg", "name": "Canopy" }
+      ],
+      "specular": true
+    }
+  ],
+  "supported-platforms": { "squares": ["macOS"] }
+}

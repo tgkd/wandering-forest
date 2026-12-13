@@ -11,6 +11,7 @@
 		0AC2C7E0556CB7D9B5706A99 /* MenuBarMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 195A7E673A56C6E5447D9DE6 /* MenuBarMeter.swift */; };
 		2A7045A333A0AE51F6907239 /* Traffic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38F2AA96ED459753540AAEEF /* Traffic.swift */; };
 		2B55669745A7F89A3E6035C4 /* RateChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D895E0C0839D7606075F3E /* RateChart.swift */; };
+		33968DD83C73494364CBD725 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 0905D8A3CCCC4398C61E9B95 /* AppIcon.icon */; };
 		3F265F06526F2EA233D52F51 /* CompactRate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 513B7F1C566FBE931099ABD7 /* CompactRate.swift */; };
 		419BCC3340D18634C88FD350 /* CompactMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A55DA1BE37FEC7BF1D41D1BE /* CompactMonitor.swift */; };
 		692E478B069F639C47397AA4 /* CompactList.swift in Sources */ = {isa = PBXBuildFile; fileRef = E83B99DE2A6E1E239B3FCDBA /* CompactList.swift */; };
@@ -27,6 +28,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		0905D8A3CCCC4398C61E9B95 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		195A7E673A56C6E5447D9DE6 /* MenuBarMeter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarMeter.swift; sourceTree = "<group>"; };
 		38F2AA96ED459753540AAEEF /* Traffic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Traffic.swift; sourceTree = "<group>"; };
 		4A18A12CEF307FDBD09972F5 /* NetworkStream.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkStream.swift; sourceTree = "<group>"; };
@@ -60,6 +62,7 @@
 			isa = PBXGroup;
 			children = (
 				5E840D71DD0DF27358A0A871 /* ActivityView.swift */,
+				0905D8A3CCCC4398C61E9B95 /* AppIcon.icon */,
 				E83B99DE2A6E1E239B3FCDBA /* CompactList.swift */,
 				A55DA1BE37FEC7BF1D41D1BE /* CompactMonitor.swift */,
 				513B7F1C566FBE931099ABD7 /* CompactRate.swift */,
@@ -96,6 +99,7 @@
 			buildConfigurationList = 4A212C53D73E65FDAE2BC21D /* Build configuration list for PBXNativeTarget "WanderingForest" */;
 			buildPhases = (
 				3171062EE230FF1E207539B7 /* Sources */,
+				213C8FF8507D193C97A8FDBD /* Resources */,
 			);
 			buildRules = (
 			);
@@ -140,6 +144,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		213C8FF8507D193C97A8FDBD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				33968DD83C73494364CBD725 /* AppIcon.icon in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		3171062EE230FF1E207539B7 /* Sources */ = {
