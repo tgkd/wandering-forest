@@ -41,4 +41,4 @@ Monitoring runs without administrator approval. Changing a rule requires adminis
 
 Use **Rules** to remove a block. Quitting the app leaves rules in place until removal or a restart. Existing PF states may continue to pass traffic.
 
-Rule syntax and simulated updates have been tested. Live enforcement and recovery still need verification. Do not rely on these controls for security.
+Live tests verified blocking and recovery for new IPv4 TCP connections. The tests covered a single remote connection and a loopback endpoint with two clients. Other connections and the control port stayed reachable. Live UDP and IPv6 enforcement remain unverified. Do not rely on these controls for security.
