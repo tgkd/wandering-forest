@@ -1,0 +1,22 @@
+name: WanderingForest
+options:
+  deploymentTarget:
+    macOS: "14.0"
+targets:
+  WanderingForest:
+    type: application
+    platform: macOS
+    sources: [Sources]
+    settings:
+      base:
+        PRODUCT_NAME: Wandering Forest
+        PRODUCT_BUNDLE_IDENTIFIER: local.wanderingforest.monitor
+        GENERATE_INFOPLIST_FILE: YES
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Manual
+        ENABLE_APP_SANDBOX: NO
+        ENABLE_HARDENED_RUNTIME: YES
+        SWIFT_VERSION: "6.0"
